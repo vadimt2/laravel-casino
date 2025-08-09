@@ -3,40 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Interfaces\Services\SlotMachineServiceInterface;
-use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class SlotMachineController extends Controller
 {
-    public function __construct(private readonly SlotMachineServiceInterface $slotMachineService)
+    public function __construct(private readonly SlotMachineServiceInterface $service)
     {
     }
 
-    public function createSession()
+    public function show()
     {
-        $session = $this->slotMachineService->createSession();
-
-        return response()->json([
-            'token' => $session->token,
-            'credits' => $session->credits,
-            'bank' => $session->bank,
+        $state = $this->service->state();
+        return Inertia::render('welcome', [
+            'credits' => $state->credits,
+            'bank' => $state->bank,
+            'lastResult' => $state->lastResult,
         ]);
     }
 
-    public function roll(Request $request)
+    public function roll()
     {
-        $session = $request->attributes->get('gameSession');
-
-        $result = $this->slotMachineService->roll($session);
-
-        return response()->json($result);
+        $this->service->roll();
+        return redirect()->route('home');
     }
 
-    public function cashOut(Request $request)
+    public function cashOut()
     {
-        $session = $request->attributes->get('gameSession');
-
-        $result = $this->slotMachineService->cashOut($session);
-
-        return response()->json($result);
+        $this->service->cashOut();
+        return redirect()->route('home');
     }
 }

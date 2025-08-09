@@ -5,8 +5,8 @@ namespace App\Providers;
 use App\Interfaces\Repositories\GameSessionRepositoryInterface;
 use App\Interfaces\Services\SlotMachineServiceInterface;
 use App\Repositories\GameSessionRepository;
+use App\Services\SlotMachineService;
 use Illuminate\Support\ServiceProvider;
-use SlotMachineService;
 
 class AppServiceProvider extends ServiceProvider
 {

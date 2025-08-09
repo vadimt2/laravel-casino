@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Enums;
+
 enum SlotSymbol: string
 {
     case CHERRY = 'cherry';

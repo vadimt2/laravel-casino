@@ -4,26 +4,40 @@ namespace App\Repositories;
 
 use App\Interfaces\Repositories\GameSessionRepositoryInterface;
 use App\Models\GameSession;
-use Illuminate\Support\Str;
 
 class GameSessionRepository implements GameSessionRepositoryInterface
 {
-    public function create(): GameSession
+    private const CREDITS = 'slot_machine_credits';
+    private const BANK = 'slot_machine_bank';
+    private const LAST = 'slot_machine_last_result';
+
+    public function get(): GameSession
     {
-        return GameSession::create([
-            'session_token' => Str::uuid()->toString(),
-            'credits' => 10,
-            'bank' => 0,
+        return new GameSession(
+            credits: session(self::CREDITS, 10),
+            bank: session(self::BANK, 0),
+            lastResult: session(self::LAST, null)
+        );
+    }
+
+    public function save(GameSession $state): void
+    {
+        session([
+            self::CREDITS => $state->credits,
+            self::BANK    => $state->bank,
+            self::LAST    => $state->lastResult,
         ]);
     }
 
-    public function findByToken(string $token): ?GameSession
+    public function reset(): GameSession
     {
-        return GameSession::where('session_token', $token)->first();
+        $state = new GameSession(10, 0, null);
+        $this->save($state);
+        return $state;
     }
 
-    public function update(GameSession $session): void
+    public function close(): void
     {
-        $session->save();
+        session()->forget([self::CREDITS, self::BANK, self::LAST]);
     }
 }

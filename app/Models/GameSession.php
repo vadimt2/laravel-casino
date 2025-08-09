@@ -6,14 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class GameSession extends Model
 {
-    protected $fillable = [
-        'session_token',
-        'credits',
-        'bank',
-    ];
-
-    protected $casts = [
-        'credits' => 'integer',
-        'bank' => 'integer',
-    ];
+    public function __construct(
+        public int $credits,
+        public int $bank,
+        public ?array $lastResult = null,
+    ) {}
 }

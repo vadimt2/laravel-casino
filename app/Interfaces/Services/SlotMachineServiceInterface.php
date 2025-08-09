@@ -6,9 +6,7 @@ use App\Models\GameSession;
 
 interface SlotMachineServiceInterface
 {
-    public function createSession(): GameSession;
-
-    public function roll(GameSession $session): array;
-
-    public function cashOut(GameSession $session): array;
+    public function state(): GameSession;
+    public function roll(): GameSession;
+    public function cashOut(): GameSession;
 }

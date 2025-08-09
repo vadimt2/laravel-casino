@@ -1,61 +1,63 @@
 <?php
 
+namespace App\Services;
+
 use App\Interfaces\Repositories\GameSessionRepositoryInterface;
 use App\Interfaces\Services\SlotMachineServiceInterface;
 use App\Models\GameSession;
+use App\Utils\Probability;
+use Illuminate\Support\Facades\Log;
+use App\Enums\SlotSymbol;
+use Throwable;
+
 class SlotMachineService implements SlotMachineServiceInterface
 {
-    public function __construct(
-        private readonly GameSessionRepositoryInterface $sessionRepo
-    ) {
+    public function __construct(private readonly GameSessionRepositoryInterface $repo)
+    {
     }
 
-    public function createSession(): GameSession
+    public function state(): GameSession
     {
-        try {
-            return $this->sessionRepo->create();
-        } catch (Exception $e) {
-            Log::error('Failed to create game session', [
-                'error' => $e->getMessage()
-            ]);
-            throw $e;
+        return $this->repo->get();
+    }
+
+    public function roll(): GameSession
+    {
+        $state = $this->repo->get();
+        if ($state->credits <= 0) {
+            return $state;
         }
-    }
 
-    public function roll(GameSession $session): array
-    {
         try {
             $roll = $this->generateRoll();
             $isWin = $this->isWinning($roll);
 
-            if ($isWin && $this->shouldCheat($session->credits)) {
+            if ($isWin && $this->shouldCheat($state->credits)) {
                 Log::info('Cheating triggered rerolling to favor the house.', [
-                    'credits' => $session->credits,
+                    'credits' => $state->credits,
                 ]);
-
                 $roll = $this->generateRoll();
                 $isWin = $this->isWinning($roll);
             }
 
             $reward = 0;
-
             if ($isWin) {
-                $symbol = $roll[0];
-                $reward = $symbol->reward();
-                $session->credits += $reward;
+                $reward = $roll[0]->reward();
+                $state->credits += $reward;
             } else {
-                $session->credits = max(0, $session->credits - 1);
+                $state->credits = max(0, $state->credits - 1);
             }
 
-            $this->sessionRepo->update($session);
-
-            return [
-                'roll' => array_map(fn($s) => $s->value, $roll),
+            $state->lastResult = [
+                'roll' => array_map(fn(SlotSymbol $s) => $s->value, $roll),
                 'isWin' => $isWin,
                 'reward' => $reward,
-                'credits' => $session->credits,
+                'credits' => $state->credits,
             ];
-        } catch (Exception $e) {
+
+            $this->repo->save($state);
+            return $state;
+        } catch (Throwable $e) {
             Log::error('An error occurred during slot roll.', [
                 'error' => $e->getMessage()
             ]);
@@ -63,18 +65,27 @@ class SlotMachineService implements SlotMachineServiceInterface
         }
     }
 
-    public function cashOut(GameSession $session): array
+    public function cashOut(): GameSession
     {
+        $state = $this->repo->get();
+
         try {
-            $session->bank += $session->credits;
-            $session->credits = 0;
+            $state->bank += $state->credits;
+            $state->credits = 0;
 
-            $this->sessionRepo->update($session);
-
-            return [
-                'bank' => $session->bank
+            $state->lastResult = [
+                'roll' => null,
+                'isWin' => false,
+                'reward' => 0,
+                'credits' => $state->credits,
             ];
-        } catch (Exception $e) {
+
+            $this->repo->save($state);
+
+            $this->repo->close();
+
+            return $state;
+        } catch (Throwable $e) {
             Log::error('Cash out failed.', [
                 'error' => $e->getMessage()
             ]);

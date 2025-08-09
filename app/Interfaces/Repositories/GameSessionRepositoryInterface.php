@@ -7,7 +7,8 @@ use App\Models\GameSession;
 
 interface GameSessionRepositoryInterface
 {
-    public function create(): GameSession;
-    public function findByToken(string $token): ?GameSession;
-    public function update(GameSession $session): void;
+    public function get(): GameSession;
+    public function save(GameSession $state): void;
+    public function reset(): GameSession;
+    public function close(): void;
 }
