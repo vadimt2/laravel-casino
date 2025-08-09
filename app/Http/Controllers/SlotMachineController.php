@@ -32,4 +32,11 @@ class SlotMachineController extends Controller
         $this->service->cashOut();
         return redirect()->route('home');
     }
+
+    public function clearSession() 
+    {
+        $this->service->clearSession();
+
+        return redirect()->route('home');
+    }
 }

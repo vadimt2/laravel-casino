@@ -36,7 +36,7 @@ class GameSessionRepository implements GameSessionRepositoryInterface
         return $state;
     }
 
-    public function close(): void
+    public function clearSession(): void
     {
         session()->forget([self::CREDITS, self::BANK, self::LAST]);
     }

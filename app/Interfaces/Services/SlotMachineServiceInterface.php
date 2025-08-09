@@ -9,4 +9,5 @@ interface SlotMachineServiceInterface
     public function state(): GameSession;
     public function roll(): GameSession;
     public function cashOut(): GameSession;
+    public function clearSession(): void;
 }

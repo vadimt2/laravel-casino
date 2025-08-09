@@ -10,5 +10,5 @@ interface GameSessionRepositoryInterface
     public function get(): GameSession;
     public function save(GameSession $state): void;
     public function reset(): GameSession;
-    public function close(): void;
+    public function clearSession(): void;
 }

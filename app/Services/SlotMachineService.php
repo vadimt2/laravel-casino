@@ -82,7 +82,7 @@ class SlotMachineService implements SlotMachineServiceInterface
 
             $this->repo->save($state);
 
-            $this->repo->close();
+            // $this->repo->close();
 
             return $state;
         } catch (Throwable $e) {
@@ -91,6 +91,11 @@ class SlotMachineService implements SlotMachineServiceInterface
             ]);
             throw $e;
         }
+    }
+
+    public function clearSession(): void
+    {
+        $this->repo->clearSession();
     }
 
     private function generateRoll(): array
