@@ -22,3 +22,10 @@ export interface User {
     updated_at: string;
     [key: string]: unknown; // This allows for additional properties...
 }
+
+export type SlotMachinePageProps = {
+    credits: number;
+    bank: number;
+    lastResult: RollResult;
+    error?: string;
+};
